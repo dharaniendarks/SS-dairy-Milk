@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SS Milk</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="auth-style.css">
+</head>
+<body>
+
+    <nav class="navbar" style="background: transparent; box-shadow: none; position: absolute; top: 0; width: 100%; z-index: 10;">
+        <div class="logo">
+            <span class="logo-icon">
+                <img class="Logo_image" src="Images/SS_Logo.png">
+            </span>
+            SS Dairy Milk
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="auth-form active" onsubmit="return false;">
+                <h2>Welcome Back! 👋</h2>
+
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="loginUser" placeholder="Enter Mail id" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="loginpassword" placeholder="••••••••" required>
+                </div>
+
+                <button type="button" class="btn-primary full-width" id="login-btn">
+                    Login
+                </button>
+
+                <p class="switch-text">
+                    New user?
+                    <strong onclick="toggleAuth('register')">Create Account</strong>
+                </p>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="registerForm" class="auth-form" onsubmit="return false;">
+                <h2>Join SS Milk</h2>
+
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Your Name">
+                </div>
+
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="Enter your Email">
+                </div>
+
+                <div class="input-group">
+                    <label>Set Password</label>
+                    <input type="password" id="reg-password" placeholder="Create password">
+                </div>
+
+                <button type="button" id="sendOtpBtn" class="btn-primary full-width">
+                    Send OTP
+                </button>
+
+                <div class="input-group">
+                    <label>Email OTP</label>
+                    <input type="text" id="email-otp" placeholder="Enter OTP">
+                </div>
+
+                <button type="button" id="verifyOtpBtn" class="btn-primary full-width">
+                    Verify & Create Account
+                </button>
+            </form>
+
+            <!-- EmailJS -->
+            <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+            <!-- FIREBASE AUTH SCRIPT -->            
+            <script type="module" src="auth-verify.js"></script>
+
+
+        </div>
+    </div>
+
+    <!-- REQUIRED FOR FIREBASE PHONE AUTH -->
+    <div id="recaptcha-container"></div>
+    
+
+    <!-- TOGGLE SCRIPT -->
+    <script>
+        function toggleAuth(formType) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+
+            if (formType === 'register') {
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+            } else {
+                registerForm.classList.remove('active');
+                loginForm.classList.add('active');
+            }
+        }
+    </script>
+    
+</body>
+</html>
