@@ -3,8 +3,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebas
 import {
   getAuth,
   createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut
+  signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
 import {
   getFirestore,
@@ -26,33 +25,29 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// ================= LOGIN STATE =================
-let isUserLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-if (isUserLoggedIn && location.pathname.includes("login")) {
-  location.href = "index.html";
-}
-
 // ================= OTP STATE =================
 let generatedOTP = null;
 let emailjsLoaded = false;
 
-// ================= LOAD EMAILJS LAZY =================
+// ================= LOAD EMAILJS (LAZY) =================
 async function loadEmailJS() {
   if (emailjsLoaded) return;
 
-  await new Promise((resolve) => {
+  await new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = "https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js";
     script.onload = resolve;
+    script.onerror = reject;
     document.body.appendChild(script);
   });
 
-  emailjs.init("KI2x28FtES6UlDQFY");
+  emailjs.init("eCKcMlL5b-evKTsGd"); // ✅ your public key
   emailjsLoaded = true;
+  console.log("EmailJS loaded successfully");
 }
 
 // ================= SEND OTP =================
-document.getElementById("sendOtpBtn")?.addEventListener("click", async () => {
+document.getElementById("sendOtpBtn")?.addEventListener("click", async (event) => {
   const email = document.getElementById("reg-email").value.trim();
   if (!email) return alert("Enter email");
 
@@ -60,48 +55,60 @@ document.getElementById("sendOtpBtn")?.addEventListener("click", async () => {
   btn.disabled = true;
   btn.textContent = "Sending OTP...";
 
-  await loadEmailJS();
-
-  generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-
   try {
-    await emailjs.send(
+    await loadEmailJS();
+
+    generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+
+    const res = await emailjs.send(
       "service_bv79wtk",
       "template_om73t3a",
-      { to_email: email, otp: generatedOTP }
+      {
+        to_email: email,
+        otp: generatedOTP
+      }
     );
 
-    document.getElementById("otpSection").classList.remove("hidden");
-    alert("OTP sent");
+    console.log("EmailJS success:", res);
+    document.getElementById("otpSection")?.classList.remove("hidden");
+    alert("OTP sent to your email");
 
   } catch (err) {
-    alert("Failed to send OTP");
+    console.error("EmailJS error:", err);
+    alert("Failed to send OTP. Check console.");
   }
 
   btn.disabled = false;
   btn.textContent = "Send OTP";
 });
 
-// ================= VERIFY OTP & CREATE =================
+// ================= VERIFY OTP & CREATE ACCOUNT =================
 document.getElementById("verifyOtpBtn")?.addEventListener("click", async () => {
-  const otp = document.getElementById("email-otp").value;
-  const name = reg-name.value.trim();
-  const email = reg-email.value.trim();
-  const password = reg-password.value;
+  const otp = document.getElementById("email-otp").value.trim();
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-password").value;
 
-  if (otp !== generatedOTP) return alert("Invalid OTP");
+  if (!otp || !name || !email || !password) {
+    return alert("Fill all fields");
+  }
+
+  if (otp !== generatedOTP) {
+    return alert("Invalid OTP");
+  }
 
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
 
     await setDoc(doc(db, "users", cred.user.uid), {
-      fullName: name,
-      email,
+      Name: name,
+      Email: email,
+      Role: "User",
       createdAt: new Date()
     });
 
     localStorage.setItem("isLoggedIn", "true");
-    location.href = "index.html";
+    window.location.href = "index.html";
 
   } catch (e) {
     alert(e.message);
@@ -110,13 +117,13 @@ document.getElementById("verifyOtpBtn")?.addEventListener("click", async () => {
 
 // ================= LOGIN =================
 document.getElementById("login-btn")?.addEventListener("click", async () => {
-  const email = loginUser.value;
-  const password = loginpassword.value;
+  const email = document.getElementById("loginUser").value.trim();
+  const password = document.getElementById("loginpassword").value;
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
     localStorage.setItem("isLoggedIn", "true");
-    location.href = "index.html";
+    window.location.href = "index.html";
   } catch (e) {
     alert(e.message);
   }
